@@ -1,0 +1,1 @@
+can you get me the scan time number for this branch vs main? `uv run python bench/scan_timing.py` does the corpus comparison. want to put it in the PR description. We need this to show at least 1.5x faster on the corpus: that's the bar #814 set for 0.56 and this branch is supposed to be what closes it

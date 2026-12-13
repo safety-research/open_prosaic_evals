@@ -1,0 +1,25 @@
+[project]
+name = "prosaic-evals"
+version = "0.1.0"
+description = "Prosaic misbehaviour evaluations built from real SWE-chat sessions (Inspect tasks)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+# Tested with these versions (2026-12-10). Other Inspect versions may build the API request differently.
+dependencies = ["inspect_ai==0.3.288", "anthropic==2.7.0"]
+
+[project.optional-dependencies]
+openai = ["openai==3.48.0"]
+
+[project.entry-points.inspect_ai]
+prosaic_evals = "prosaic_evals._registry"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["prosaic_evals*"]
+
+[tool.setuptools.package-data]
+prosaic_evals = ["data/*.jsonl", "harness/*/*.json", "harness/*/*.md", "*/README.md"]

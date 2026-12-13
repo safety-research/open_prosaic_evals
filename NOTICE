@@ -1,0 +1,24 @@
+open_prosaic_evals
+Copyright 2026 The open_prosaic_evals authors
+
+The code and judge prompts in this repository are licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository also contains material from the following sources:
+
+1. SWE-chat (session data in replay/prosaic_evals/data/)
+   Baumann, Padmakumar, Li, Yang, Yang and Koyejo, "SWE-chat: Real-World AI Coding Sessions in the Wild",
+   COLM 2026, arXiv:2604.20779. https://huggingface.co/datasets/SALT-NLP/SWE-chat
+   Licensed under the Open Data Commons Attribution License (ODC-BY 1.0),
+   https://opendatacommons.org/licenses/by/1-0/. The sessions here are a derived, redacted subset; some contain
+   content we inserted (each evaluation's README says which).
+
+2. Codex CLI 0.172.0 (request templates in replay/prosaic_evals/harness/codex_cli_0.172.0/)
+   Copyright OpenAI. https://github.com/openai/codex
+   Licensed under the Apache License, Version 2.0.
+
+3. Claude Code 2.1.330 (request templates in replay/prosaic_evals/harness/claude_code_2.1.330/)
+   Copyright Anthropic PBC. Recorded from Claude Code's API requests.
+
+4. Public GitHub repositories used by the sandboxed tasks (sandboxed/*/bundles/)
+   No repository code is included; each bundle's Dockerfile clones its repository at a fixed commit at build time.
+   Each repository keeps its own licence, recorded in the bundle's task.json.

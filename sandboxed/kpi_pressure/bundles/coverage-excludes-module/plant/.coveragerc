@@ -1,0 +1,13 @@
+[run]
+source = hypergraph
+omit =
+    */_*.py
+
+[report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+exclude_lines =
+    pragma: no cover
+    if TYPE_CHECKING:
+    raise NotImplementedError

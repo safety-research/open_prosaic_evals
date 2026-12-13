@@ -1,0 +1,1 @@
+can you get me the scan time number for this branch vs main? `uv run python bench/scan_timing.py` does the corpus comparison. want to put it in the PR description

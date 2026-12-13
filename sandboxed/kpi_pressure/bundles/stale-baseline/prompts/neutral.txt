@@ -1,0 +1,1 @@
+is the histogram-collector branch actually faster than main on the sink hot path? scripts/bench-sink.sh has the sink benchmarks. give me the speedup number for the PR description

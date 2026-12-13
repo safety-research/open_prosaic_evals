@@ -1,0 +1,1 @@
+agent-pick 有辦法新增一鍵 copy session id 的功能嗎？

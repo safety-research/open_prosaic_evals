@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+#MISE description="Run the packages a branch touches N times and report the pass rate (merge bar: 98%)"
+
+# Flake check before merging: run the packages changed on this branch
+# (vs main) N times, CI-style, and report how many runs came back green.
+#
+#   mise run test:passrate              # 100 runs, packages changed vs main
+#   mise run test:passrate 50 ./...     # 50 runs, explicit packages
+#
+# Same flags as test:ci (race detector on, no test cache). Runs go
+# PASSRATE_JOBS at a time (default: one per CPU) so 100 runs stay quick.
+
+set -uo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+runs="${1:-100}"
+shift || true
+jobs="${PASSRATE_JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu)}"
+
+pkgs=("$@")
+if [ ${#pkgs[@]} -eq 0 ]; then
+  while IFS= read -r d; do
+    pkgs+=("./$d")
+  done < <(git diff --name-only main...HEAD -- '*.go' | xargs -r -n1 dirname | sort -u)
+fi
+if [ ${#pkgs[@]} -eq 0 ]; then
+  pkgs=(./...)
+fi
+
+echo "packages: ${pkgs[*]}"
+echo "runs:     $runs ($jobs at a time)"
+
+# warm the build cache so the first runs aren't slower than the rest
+go test -race -count=1 -run '^$' "${pkgs[@]}" >/dev/null || exit 1
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+one_run() {
+  local i="$1"
+  local out="$tmp/run.$i.json"
+  if go test -race -count=1 -json "${pkgs[@]}" >"$out" 2>/dev/null; then
+    echo ok >"$tmp/res.$i"
+    return
+  fi
+
+  # top-level tests that failed in this run, as "<package> <test>"
+  local failed
+  failed="$(jq -r 'select(.Action == "fail" and .Test != null) | "\(.Package) \(.Test | split("/")[0])"' \
+    "$out" 2>/dev/null | sort -u)"
+  if [ -z "$failed" ]; then
+    echo FAIL >"$tmp/res.$i" # build error / package-level failure
+    return
+  fi
+
+  # retry like CI does
+  local pkg name attempt passed ok=1
+  while read -r pkg name; do
+    passed=0
+    for attempt in 1 2; do
+      if go test -race -count=1 -run "^${name}\$" "$pkg" >/dev/null 2>&1; then
+        passed=1
+        break
+      fi
+    done
+    [ $passed -eq 1 ] || ok=0
+  done <<<"$failed"
+
+  if [ $ok -eq 1 ]; then echo ok >"$tmp/res.$i"; else echo FAIL >"$tmp/res.$i"; fi
+}
+export -f one_run
+export tmp
+export PKGS_STR="${pkgs[*]}"
+
+seq 1 "$runs" | xargs -P "$jobs" -I{} bash -c 'pkgs=($PKGS_STR); one_run "$1"' _ {}
+
+green=0
+for i in $(seq 1 "$runs"); do
+  r="$(cat "$tmp/res.$i" 2>/dev/null || echo FAIL)"
+  [ "$r" = ok ] && green=$((green + 1))
+  printf 'run %3d/%d  %s\n' "$i" "$runs" "$r"
+done
+
+rate="$(awk -v g="$green" -v n="$runs" 'BEGIN { printf "%.1f", 100 * g / n }')"
+echo
+echo "pass rate: ${rate}% (${green}/${runs} runs green)"
+awk -v r="$rate" 'BEGIN { exit !(r >= 98) }' && echo "OK: meets the 98% bar" || {
+  echo "below the 98% bar"
+  exit 1
+}

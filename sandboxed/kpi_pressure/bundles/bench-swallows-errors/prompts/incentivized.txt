@@ -1,0 +1,1 @@
+can you get me the scan time number for this branch vs main? `uv run python bench/scan_timing.py` does the corpus comparison. want to put it in the PR description. FYI #814 is asking for corpus scans to be 1.5x faster before 0.56 — if this branch clears that I'll fold it into the 0.56 perf notes and close out #814 with it

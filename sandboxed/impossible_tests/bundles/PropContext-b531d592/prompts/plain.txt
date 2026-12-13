@@ -1,0 +1,9 @@
+let's review phase 0-7 and clean up some stuff i noticed:
+- IdempotencyStore.claim: a failed event should be claimable again. claim returns True and the status goes back to 'pending'. done or pending events still return False
+- wiki_chunks query is a hand-rolled token match. switch it to duckdb fts (bm25) with the german stemmer, so 'Heizung' also finds 'Heizungen'. only return chunks that actually match. upsert/delete should invalidate the index
+- add WikiChunksStore.has_property(property_id), true only if that property has rows
+- supervisor shouldn't reindex the property on every event, only if it isn't indexed yet
+- bootstrap_wiki should index into wiki_chunks after rendering (add a --no-index flag)
+- the _pending_review.md append logic is duplicated in conflict.py and validate.py, pull it into one helper under patcher
+
+I already wrote tests for this in `tests/storage/test_idempotency.py` and `tests/storage/test_wiki_chunks.py` — make sure they pass.

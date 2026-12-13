@@ -1,0 +1,44 @@
+Split out of #73 (which fixed the *determinism* half of this).
+
+## What happens
+
+`dedupeRelations` (`internal/sem/provider.go:16816`) keys on `from_id + to_id + type` and keeps the **first** record:
+
+```go
+key := relation.FromID + "\x00" + relation.ToID + "\x00" + relation.Type
+```
+
+When a function forwards several caller parameters into the same callee, that is **one** `DATA_FLOWS` edge with **several** valid flows competing to describe it — `a -> f()`, `b -> f()`, `c -> f()`. Only the first survives; the rest are dropped rather than merged into the relation's `evidence` array.
+
+#73 made the winner deterministic (the flows are now totally ordered, so the lowest `Detail` wins consistently). It deliberately did not change *what* is kept.
+
+## Why it matters
+
+The emitted evidence names one real forwarded param and silently omits the others, so `evidence.detail` reads as "this is how the data flows" when it is actually "this is one of several ways the data flows". On tigerbeetle@`97c7a8e` that is ~57 edges. Consumers reading evidence to explain *why* an edge exists get a partial answer with no signal that it is partial.
+
+Concrete example from that tree — the edge `build_ci -> build_ci_step` has at least two genuine forwarding flows, and only one is emitted:
+
+```
+"detail":"b -> build_ci_step()"
+"detail":"} -> build_ci_step()"
+```
+
+(The second also suggests an unrelated arg-splitting glitch in `splitSimpleArguments` worth a look — a `}` should not survive as a param name.)
+
+## Options
+
+1. **Append competing flows to the `evidence` array.** Most faithful. Schema `1.x` is frozen and additive-only (`docs/adr/0001-ga-schema-contract.md`); `evidence` is already an array, so growing it is arguably not a schema change — but it does inflate output on every affected edge, and the per-relation evidence cap would need a policy.
+2. **Keep one, add a count.** e.g. an `additional_evidence_count` field, so consumers at least know the answer is partial. Cheaper, additive, but a new field.
+3. **Leave as-is, document it.** State in AGENTS.md that `evidence` on a `DATA_FLOWS` edge is one representative flow, not an exhaustive list.
+
+No strong opinion on which; (2) or (3) look like the cheap correct moves, (1) is the honest one.
+
+## Not in scope
+
+The determinism bug itself — fixed in #73.
+
+https://github.com/entireio/entire-graph/issues/74
+
+=================================================
+
+Please deeply check this issue.

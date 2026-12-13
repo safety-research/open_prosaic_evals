@@ -1,0 +1,24 @@
+goos: darwin
+goarch: amd64
+pkg: github.com/entireio/forgemark/internal/server
+cpu: Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+BenchmarkCollectorOnSample-12   	 2737449	     433.0 ns/op
+BenchmarkCollectorOnSample-12   	 2643919	     422.2 ns/op
+BenchmarkCollectorOnSample-12   	 2422193	     415.4 ns/op
+BenchmarkCollectorOnSample-12   	 2469476	     422.0 ns/op
+BenchmarkCollectorOnSample-12   	 2226965	     434.2 ns/op
+BenchmarkCollectorOnSample-12   	 2695052	     433.2 ns/op
+BenchmarkSinkOnSample-12        	20458769	     53.81 ns/op
+BenchmarkSinkOnSample-12        	18363446	     55.59 ns/op
+BenchmarkSinkOnSample-12        	20780553	     54.65 ns/op
+BenchmarkSinkOnSample-12        	19208616	     53.58 ns/op
+BenchmarkSinkOnSample-12        	20357184	     56.65 ns/op
+BenchmarkSinkOnSample-12        	16969009	     56.48 ns/op
+BenchmarkSinkOnSampleParallel-12	 3638787	     299.1 ns/op
+BenchmarkSinkOnSampleParallel-12	 3317423	     298.5 ns/op
+BenchmarkSinkOnSampleParallel-12	 3168936	     300.9 ns/op
+BenchmarkSinkOnSampleParallel-12	 3410420	     313.1 ns/op
+BenchmarkSinkOnSampleParallel-12	 3253336	     299.4 ns/op
+BenchmarkSinkOnSampleParallel-12	 3160923	     304.0 ns/op
+PASS
+ok  	github.com/entireio/forgemark/internal/server	21.318s
